@@ -1,1 +1,10 @@
-<?xml version="1.0" encoding="utf-8" ?><ContentPage xmlns="http://microsoft.com" xmlns:x="http://microsoft.com" xmlns:skia="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls" x:Class="Sonic2Maui.MainPage"><skia:SKCanvasView x:Name="Canvas" EnableTouchEvents="True" Touch="OnTouch" PaintSurface="OnPaint"/></ContentPage>
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://microsoft.com"
+             xmlns:x="http://microsoft.com"
+             xmlns:skia="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls"
+             x:Class="Sonic2Maui.MainPage">
+    <skia:SKCanvasView x:Name="Canvas"
+                       EnableTouchEvents="True"
+                       Touch="OnTouch"
+                       PaintSurface="OnPaint" />
+</ContentPage>
