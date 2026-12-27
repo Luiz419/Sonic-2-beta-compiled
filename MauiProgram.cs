@@ -1,0 +1,2 @@
+using SkiaSharp.Views.Maui.Controls.Hosting;
+namespace Sonic2Maui{public static class MauiProgram{public static MauiApp CreateMauiApp(){var b=MauiApp.CreateBuilder();b.UseMauiApp<App>().UseSkiaSharp();return b.Build();}}}

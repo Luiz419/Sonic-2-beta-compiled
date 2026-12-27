@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8" ?><Application xmlns="http://microsoft.com" xmlns:x="http://microsoft.com" x:Class="Sonic2Maui.App"><Application.MainPage><local:MainPage xmlns:local="clr-namespace:Sonic2Maui"/></Application.MainPage></Application>
