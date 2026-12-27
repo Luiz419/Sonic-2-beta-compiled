@@ -1,1 +1,9 @@
-namespace Sonic2Maui{public partial class App:Application{public App(){InitializeComponent();}}}
+namespace Sonic2Maui;
+
+public class App : Application
+{
+    public App()
+    {
+        MainPage = new MainPage();
+    }
+}
