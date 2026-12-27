@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
     <ApplicationTitle>Sonic2Restored</ApplicationTitle>
     <ApplicationId>com.sonic2.restored</ApplicationId>
   </PropertyGroup>
