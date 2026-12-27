@@ -1,5 +1,6 @@
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
+using SkiaSharp.Views.Maui.Controls;
 using Sonic2Maui.Physics;
 using Sonic2Maui.Entities;
 using Sonic2Maui.Controls;
@@ -7,8 +8,9 @@ using Sonic2Maui.Engine;
 
 namespace Sonic2Maui
 {
-    public partial class MainPage : ContentPage
+    public class MainPage : ContentPage
     {
+        SKCanvasView Canvas = new();
         SonicPhysics _sonic = new();
         TouchControlsManager _ctrl = new();
         LevelData _lvl = new();
@@ -18,7 +20,11 @@ namespace Sonic2Maui
 
         public MainPage()
         {
-            InitializeComponent();
+            Canvas.EnableTouchEvents = true;
+            Canvas.Touch += OnTouch;
+            Canvas.PaintSurface += OnPaint;
+            Content = Canvas;
+
             InitGame();
             var t = Dispatcher.CreateTimer();
             t.Interval = TimeSpan.FromMilliseconds(16.66);
@@ -59,15 +65,15 @@ namespace Sonic2Maui
             if (_lvl.Objects.Count > 0) { _sonic.X = _lvl.Objects[0].x; _sonic.Y = _lvl.Objects[0].y - 32; }
         }
 
-        void OnTouch(object s, SKTouchEventArgs e) { _ctrl.Touch(e.Id, e.ActionType, e.Location); e.Handled = true; }
+        void OnTouch(object? s, SKTouchEventArgs e) { _ctrl.Touch(e.Id, e.ActionType, e.Location); e.Handled = true; }
 
-        void OnPaint(object s, SKPaintSurfaceEventArgs e)
+        void OnPaint(object? s, SKPaintSurfaceEventArgs e)
         {
             _w = e.Info.Width; _h = e.Info.Height;
             var c = e.Surface.Canvas;
             c.Clear(new SKColor(24, 32, 80));
             c.Save(); c.Scale(2f); c.Translate(-_camX, -_camY);
-            using var p = new SKPaint { FilterQuality = SKFilterQuality.None };
+            using var p = new SKPaint();
 
             if (_lvl.Chunks.Length > 0)
             {
@@ -106,8 +112,9 @@ namespace Sonic2Maui
             else { p.Color = SKColors.Blue; c.DrawCircle(_sonic.X, _sonic.Y - 12, 12, p); }
 
             c.Restore();
-            using var hud = new SKPaint { Color = SKColors.Yellow, TextSize = 42, IsAntialias = true };
-            c.DrawText($"RINGS: {_rings}", 30, 60, hud);
+            using var hud = new SKPaint { Color = SKColors.Yellow, IsAntialias = true };
+            using var font = new SKFont { Size = 42 };
+            c.DrawText($"RINGS: {_rings}", 30, 60, SKTextAlign.Left, font, hud);
             _ctrl.Draw(c, _w, _h, _rings >= 50);
         }
     }
