@@ -1,4 +1,5 @@
 using SkiaSharp;
+using SkiaSharp.Views.Maui;
 using System;
 using System.Collections.Generic;
 namespace Sonic2Maui.Controls{
