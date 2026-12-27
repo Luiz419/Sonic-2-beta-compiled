@@ -2,37 +2,77 @@ using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using System;
 using System.Collections.Generic;
-namespace Sonic2Maui.Controls{
- public class TouchControlsManager{
-  private SKBitmap _sheet;
-  private readonly Dictionary<string,SKRectI> _r=new(){
-   ["dpad"]=SKRectI.Create(2,2,64,64),["left"]=SKRectI.Create(68,2,64,64),["right"]=SKRectI.Create(134,2,64,64),
-   ["up"]=SKRectI.Create(200,2,64,64),["down"]=SKRectI.Create(266,2,64,64),["upleft"]=SKRectI.Create(2,124,64,64),
-   ["upright"]=SKRectI.Create(68,124,64,64),["downleft"]=SKRectI.Create(134,124,64,64),["downright"]=SKRectI.Create(200,124,64,64),
-   ["jump"]=SKRectI.Create(2,68,54,54),["jump_p"]=SKRectI.Create(58,68,54,54),["pause"]=SKRectI.Create(114,68,16,16),["super"]=SKRectI.Create(266,124,32,32)
-  };
-  public int InputX{get;private set;} public bool InputDown{get;private set;} public bool InputUp{get;private set;}
-  public bool JumpHeld{get;private set;} public bool JumpPressed{get;private set;} public bool PausePressed{get;private set;} public bool SuperPressed{get;private set;}
-  private bool _pj,_pp,_ps; private readonly Dictionary<long,SKPoint> _t=new();
-  public void Load(SKBitmap raw){
-   _sheet=new SKBitmap(raw.Width,raw.Height,SKColorType.Rgba8888,SKAlphaType.Premul);
-   for(int y=0;y<raw.Height;y++)for(int x=0;x<raw.Width;x++){var c=raw.GetPixel(x,y);_sheet.SetPixel(x,y,(c.Red<15&&c.Green<15&&c.Blue>240)?SKColors.Transparent:c);}
+
+namespace Sonic2Maui.Controls
+{
+ public class TouchControlsManager
+ {
+  public int InputX { get; private set; }
+  public bool InputDown { get; private set; }
+  public bool InputUp { get; private set; }
+  public bool JumpHeld { get; private set; }
+  public bool JumpPressed { get; private set; }
+  public bool PausePressed { get; private set; }
+  public bool SuperPressed { get; private set; }
+
+  private bool _prevJump, _prevPause, _prevSuper;
+  private readonly Dictionary<long, SKPoint> _touches = new();
+
+  public void Load(SKBitmap raw) { /* The controls are drawn natively; no external PNG is required. */ }
+  public void Touch(long id, SKTouchAction act, SKPoint loc)
+  {
+   if (act == SKTouchAction.Pressed || act == SKTouchAction.Moved) _touches[id] = loc;
+   else if (act == SKTouchAction.Released || act == SKTouchAction.Cancelled) _touches.Remove(id);
   }
-  public void Touch(long id,SKTouchAction act,SKPoint loc){if(act==SKTouchAction.Pressed||act==SKTouchAction.Moved)_t[id]=loc;else if(act==SKTouchAction.Released||act==SKTouchAction.Cancelled)_t.Remove(id);}
-  public void Update(float w,float h){
-   InputX=0;InputDown=false;InputUp=false;bool j=false,p=false,s=false;float sc=2.8f;
-   SKPoint dc=new(130,h-130),jc=new(w-130,h-120),supc=new(w-240,h-95);SKRect pr=SKRect.Create(w-90,30,16*sc,16*sc);
-   foreach(var pt in _t.Values){
-    float dx=pt.X-dc.X,dy=pt.Y-dc.Y;if(MathF.Sqrt(dx*dx+dy*dy)<55*sc){if(dx<-18)InputX=-1;else if(dx>18)InputX=1;if(dy>18)InputDown=true;else if(dy<-18)InputUp=true;}
-    if(SKPoint.Distance(pt,jc)<38*sc)j=true;if(SKPoint.Distance(pt,supc)<24*sc)s=true;if(pr.Contains(pt))p=true;
+
+  private static SKPoint DpadCenter(float h) => new(115, h - 118);
+  private static SKPoint JumpCenter(float w, float h) => new(w - 105, h - 115);
+  private static SKPoint SuperCenter(float w, float h) => new(w - 220, h - 78);
+  private static SKRect PauseRect(float w) => SKRect.Create(w - 66, 22, 48, 48);
+
+  public void Update(float w, float h)
+  {
+   InputX = 0; InputDown = false; InputUp = false;
+   bool jump = false, pause = false, super = false;
+   var dc = DpadCenter(h); var jc = JumpCenter(w,h); var sc = SuperCenter(w,h);
+   foreach (var pt in _touches.Values)
+   {
+    float dx = pt.X - dc.X, dy = pt.Y - dc.Y;
+    if (MathF.Sqrt(dx*dx + dy*dy) < 94)
+    {
+     if (dx < -20) InputX = -1; else if (dx > 20) InputX = 1;
+     if (dy > 20) InputDown = true; else if (dy < -20) InputUp = true;
+    }
+    if (SKPoint.Distance(pt,jc) < 58) jump = true;
+    if (SKPoint.Distance(pt,sc) < 38) super = true;
+    if (PauseRect(w).Contains(pt)) pause = true;
    }
-   JumpHeld=j;JumpPressed=j&&!_pj;SuperPressed=s&&!_ps;PausePressed=p&&!_pp;_pj=j;_pp=p;_ps=s;
+   JumpHeld = jump; JumpPressed = jump && !_prevJump;
+   PausePressed = pause && !_prevPause; SuperPressed = super && !_prevSuper;
+   _prevJump = jump; _prevPause = pause; _prevSuper = super;
   }
-  public void Draw(SKCanvas c,float w,float h,bool canSuper){
-   if(_sheet==null)return;float sc=2.8f;using var p=new SKPaint{FilterQuality=SKFilterQuality.None,Color=SKColors.White.WithAlpha(215)};
-   string k="dpad";if(InputUp&&InputX<0)k="upleft";else if(InputUp&&InputX>0)k="upright";else if(InputDown&&InputX<0)k="downleft";else if(InputDown&&InputX>0)k="downright";else if(InputX<0)k="left";else if(InputX>0)k="right";else if(InputUp)k="up";else if(InputDown)k="down";
-   Blit(c,k,130,h-130,sc,p);Blit(c,JumpHeld?"jump_p":"jump",w-130,h-120,sc,p);Blit(c,"pause",w-70,50,sc,p);if(canSuper)Blit(c,"super",w-240,h-95,sc,p);
+
+  public void Draw(SKCanvas c, float w, float h, bool canSuper)
+  {
+   using var fill = new SKPaint { IsAntialias = true, Color = new SKColor(20,24,36,150), Style = SKPaintStyle.Fill };
+   using var edge = new SKPaint { IsAntialias = true, Color = new SKColor(245,245,255,210), Style = SKPaintStyle.Stroke, StrokeWidth = 3 };
+   using var glyph = new SKPaint { IsAntialias = true, Color = SKColors.White, TextAlign = SKTextAlign.Center };
+   using var font = new SKFont { Size = 34, Typeface = SKTypeface.Default };
+   var d = DpadCenter(h); float r = 32;
+   // Four directional buttons are individually visible and easy to press.
+   DrawButton(c,new SKRect(d.X-r,d.Y-3*r,d.X+r,d.Y-r), "▲",fill,edge,glyph,font);
+   DrawButton(c,new SKRect(d.X-r,d.Y+r,d.X+r,d.Y+3*r), "▼",fill,edge,glyph,font);
+   DrawButton(c,new SKRect(d.X-3*r,d.Y-r,d.X-r,d.Y+r), "◀",fill,edge,glyph,font);
+   DrawButton(c,new SKRect(d.X+r,d.Y-r,d.X+3*r,d.Y+r), "▶",fill,edge,glyph,font);
+   var j = JumpCenter(w,h); DrawButton(c,SKRect.Create(j.X-58,j.Y-58,116,116),JumpHeld?"A":"A",fill,edge,glyph,font);
+   var pause = PauseRect(w); DrawButton(c,pause,"Ⅱ",fill,edge,glyph,font);
+   if (canSuper) { var s=SuperCenter(w,h); DrawButton(c,SKRect.Create(s.X-38,s.Y-38,76,76),"S",fill,edge,glyph,font); }
   }
-  private void Blit(SKCanvas c,string k,float cx,float cy,float sc,SKPaint p){var s=_r[k];float w=s.Width*sc,h=s.Height*sc;c.DrawBitmap(_sheet,s,SKRect.Create(cx-w/2f,cy-h/2f,w,h),p);}
+  private static void DrawButton(SKCanvas c,SKRect rect,string label,SKPaint fill,SKPaint edge,SKPaint glyph,SKFont font)
+  {
+   c.DrawRoundRect(rect,16,16,fill); c.DrawRoundRect(rect,16,16,edge);
+   glyph.TextSize = MathF.Min(34,rect.Height*0.55f);
+   c.DrawText(label,rect.MidX,rect.MidY+glyph.TextSize*0.35f,font,glyph);
+  }
  }
 }
